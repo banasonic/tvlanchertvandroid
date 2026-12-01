@@ -67,14 +67,23 @@ jobs:
       - name: Install JavaScript dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify Expo dependencies and Babel preset
+        run: |
+          pnpm exec expo install --check
+          node -e "require.resolve('babel-preset-expo')"
+
       - name: Generate the bundled TV interface
         run: pnpm build:tv-html
 
       - name: Generate native Android project
+        env:
+          NODE_ENV: production
         run: pnpm exec expo prebuild --platform android --clean --no-install
 
       - name: Build installable release APKs
         working-directory: android
+        env:
+          NODE_ENV: production
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
       - name: Report APK sizes
