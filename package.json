@@ -17,7 +17,7 @@
     "android": "expo run:android",
     "build:tv-html": "node scripts/build-tv-preview.mjs",
     "android:prebuild": "pnpm build:tv-html && expo prebuild --platform android --clean --no-install",
-    "android:apk": "pnpm android:prebuild && expo export --platform android --no-bytecode && cd android && ./gradlew --no-daemon :app:assembleRelease"
+    "android:apk": "pnpm android:prebuild && cd android && ./gradlew --no-daemon :app:assembleRelease"
   },
   "dependencies": {
     "@expo/metro-runtime": "~57.0.16",

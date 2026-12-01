@@ -28,12 +28,13 @@ Workflow يضبط Node.js 22 وpnpm 9 وJava 17، ثم يثبت Platform Tools �
 ```bash
 pnpm install --frozen-lockfile
 pnpm android:prebuild
-pnpm exec expo export --platform android --no-bytecode
 cd android
 ./gradlew --no-daemon :app:assembleRelease
 ```
 
-تظهر ملفات ABI المنفصلة في `android/app/build/outputs/apk/release/`. يطبع CI حجم كل ملف ويحذر عند تجاوز 40 MiB؛ هذا حد تنبيه وليس نتيجة مضمونة قبل تنفيذ Workflow. يدعم `android:apk` الخطوات نفسها.
+يضمّن Gradle Release JavaScript bundle ويولّد Hermes bytecode ضمن خطوة `assembleRelease`؛ لا حاجة إلى تشغيل `expo export` منفصلاً أو تعطيل bytecode. تظهر ملفات ABI المنفصلة في `android/app/build/outputs/apk/release/`. يطبع CI حجم كل ملف ويحذر عند تجاوز 40 MiB؛ هذا حد تنبيه وليس نتيجة مضمونة قبل تنفيذ Workflow. يدعم `android:apk` الخطوات نفسها.
+
+إذا أظهر سجل البناء مساراً قديماً مثل `app/dev/theme-lab.tsx` أو `components/ui/icon-symbol.tsx`، فهذا يعني أن GitHub يبني شجرة مصدر أقدم من هذه النسخة؛ هذان المساران غير موجودين في هذا المصدر. ارفع ملفات الأرشيف المحدث إلى مستودع نظيف أو احذف ملفات Theme Lab القديمة، ثم أعد تشغيل Workflow. لا حاجة لإضافة `@expo/vector-icons` لشاشة اللانشر الحالية.
 
 ## ما يفعله التطبيق الأصلي
 
