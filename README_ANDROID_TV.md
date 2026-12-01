@@ -1,6 +1,6 @@
 # لانشر Android TV — بناء APK عبر GitHub
 
-هذا المستودع يحتوي على مشروع Expo/React Native ووحدة Kotlin محلية للـAndroid. يعرض التطبيق واجهة اللانشر المعتمدة نفسها داخل WebView أفقي، ويجلب قائمة التطبيقات القابلة للإطلاق من Android PackageManager عند التشغيل. يوفر GitHub Actions إعداد مشروع Android الناتج وبناء APK Debug قابل للتنزيل.
+هذا المستودع يحتوي على مشروع Expo/React Native ووحدة Kotlin محلية للـAndroid. يعرض التطبيق واجهة اللانشر المعتمدة نفسها داخل WebView أفقي، ويجلب قائمة التطبيقات القابلة للإطلاق من Android PackageManager عند التشغيل. يبني GitHub Actions نسخة Release مستقلة تتضمن JavaScript bundle، ويصدر APK منفصلاً لكل من ARM32 وARM64.
 
 ## البناء على GitHub من ملف ZIP
 
@@ -16,7 +16,7 @@
    ```
 
 3. يبدأ Workflow الموجود في `.github/workflows/build-android-tv.yml` عند push إلى `main` أو Pull Request، ويمكن تشغيله يدوياً من **Actions → Build Android TV Launcher → Run workflow**.
-4. بعد نجاحه، افتح تشغيل Workflow ثم حمّل **android-tv-launcher-debug** من قسم Artifacts. يحتوي على `app-debug.apk`، وهو APK تجريبي موقّع بمفتاح Debug.
+4. بعد نجاحه، افتح تشغيل Workflow ثم حمّل **android-tv-launcher-release-apks** من قسم Artifacts. اختر `app-armeabi-v7a-release.apk` لأجهزة ARM32 أو `app-arm64-v8a-release.apk` لأجهزة ARM64، وثبّت الملف المطابق فقط.
 5. انقل APK إلى التلفاز وثبّته بعد السماح بالتثبيت من المصدر الذي استخدمته عند اللزوم. اضغط زر Home واختر اللانشر كواجهة افتراضية إذا أظهر Android شاشة الاختيار.
 
 ### متطلبات البناء
@@ -28,11 +28,12 @@ Workflow يضبط Node.js 22 وpnpm 9 وJava 17، ثم يثبت Platform Tools �
 ```bash
 pnpm install --frozen-lockfile
 pnpm android:prebuild
+pnpm exec expo export --platform android --no-bytecode
 cd android
-./gradlew --no-daemon :app:assembleDebug
+./gradlew --no-daemon :app:assembleRelease
 ```
 
-ينتج الملف في `android/app/build/outputs/apk/debug/app-debug.apk`.
+تظهر ملفات ABI المنفصلة في `android/app/build/outputs/apk/release/`. يطبع CI حجم كل ملف ويحذر عند تجاوز 40 MiB؛ هذا حد تنبيه وليس نتيجة مضمونة قبل تنفيذ Workflow. يدعم `android:apk` الخطوات نفسها.
 
 ## ما يفعله التطبيق الأصلي
 
@@ -45,7 +46,7 @@ cd android
 
 يضيف التطبيق نفسه كمرشح HOME وLeanback، لكن Android يظل صاحب قرار اختيار اللانشر الافتراضي. Android 10 وما بعده لا يسمح عادة للتطبيقات العادية بتمكين/تعطيل Wi‑Fi برمجياً، وAndroid 13 وما بعده يقيّد تغيير Bluetooth؛ لذلك تفتح الأزرار صفحات إعدادات النظام. لا يستطيع التطبيق العادي قتل عمليات تطبيقات أخرى لمسح RAM أو إطفاء التلفاز/قطع الطاقة؛ يعرض الذاكرة ويفتح إعداداتها، وخيار الخمول يعتّم واجهة اللانشر فقط. يتطلب التحكم الأعمق تطبيقاً نظامياً أو Device Owner أو دعماً من الشركة المصنّعة.
 
-هذا APK للتجربة، وليس إصداراً للنشر في متجر Google Play. كل تشغيل GitHub Actions ينشئ توقيع Debug جديداً؛ إذا رفض Android تحديث نسخة سابقة، أزلها قبل تثبيت الجديدة. يتطلب إصدار إنتاج قابل للتحديث إعداد مفتاح توقيع Release وحفظه سراً في GitHub Secrets.
+البناء Release هنا للتثبيت المستقل وليس إعداد توقيع نشر متجر؛ لا يحتوي المستودع على مفتاح توقيع شخصي أو أسرار. استخدم APK المطابق لمعمارية الجهاز. إذا كان على التلفاز تطبيق سابق بمعرّف مختلف في التوقيع، أزله قبل تثبيت هذه النسخة. لا يمكن تأكيد حجم APK أو حل الوقوف على شاشة البداية قبل نجاح GitHub Actions وتجربة الملف على تلفاز فعلي.
 
 ## إصلاح إعداد Android SDK وتنظيف المصدر
 

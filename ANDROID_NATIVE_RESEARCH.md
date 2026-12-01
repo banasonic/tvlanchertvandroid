@@ -26,3 +26,13 @@
 
 [9]: https://github.com/android-actions/setup-android
 [10]: https://github.com/android-actions/setup-android/blob/v3/action.yml "setup-android v3 action inputs"
+
+## إصلاح تشغيل الحزمة المستقلة وتقسيم حجمها
+
+- يوضح React Native Gradle Plugin أن الـvariants المصنفة `debuggable` لا تُنشئ JS bundle افتراضياً، لأنها متوقعة أن تتصل بـMetro؛ لذلك يجب أن يستخدم توزيع APK مستقلاً variant من نوع Release أو إعداد bundle صريح. [11]
+- يشرح Android Gradle Plugin تقسيم APK وفق ABI، وتعطيل `universalApk` لإخراج حزم خاصة بالمعمارية بدلاً من ملف شامل. اعتمد الإعداد هنا `armeabi-v7a` و`arm64-v8a`، لكن الحجم الفعلي يجب قياسه من ملفات GitHub Actions. [12]
+- Expo Splash Screen يبقي شاشة البداية ظاهرة حتى يكتمل تحميل التطبيق أو يُخفى الـsplash؛ أما الوقوف بعد التثبيت في نسخة Debug بلا Metro فيُعالج بإرفاق JS bundle، ولا يُثبت الحل إلا باختبار APK على Android TV. [13]
+
+[11]: https://reactnative.dev/docs/react-native-gradle-plugin "React Native Gradle Plugin"
+[12]: https://developer.android.com/build/configure-apk-splits "Configure APK splits"
+[13]: https://docs.expo.dev/versions/latest/sdk/splash-screen/ "Expo Splash Screen"
