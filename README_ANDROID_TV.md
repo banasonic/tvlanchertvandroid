@@ -34,7 +34,7 @@ cd android
 
 يضمّن Gradle Release JavaScript bundle ويولّد Hermes bytecode ضمن خطوة `assembleRelease`؛ لا حاجة إلى تشغيل `expo export` منفصلاً أو تعطيل bytecode. تظهر ملفات ABI المنفصلة في `android/app/build/outputs/apk/release/`. يطبع CI حجم كل ملف ويحذر عند تجاوز 40 MiB؛ هذا حد تنبيه وليس نتيجة مضمونة قبل تنفيذ Workflow. يدعم `android:apk` الخطوات نفسها.
 
-إذا أظهر سجل البناء مساراً قديماً مثل `app/dev/theme-lab.tsx` أو `components/ui/icon-symbol.tsx`، فهذا يعني أن GitHub يبني شجرة مصدر أقدم من هذه النسخة؛ هذان المساران غير موجودين في هذا المصدر. ارفع ملفات الأرشيف المحدث إلى مستودع نظيف أو احذف ملفات Theme Lab القديمة، ثم أعد تشغيل Workflow. لا حاجة لإضافة `@expo/vector-icons` لشاشة اللانشر الحالية.
+إذا ظهر في سجل Metro المسار `app/dev/theme-lab.tsx` مع `components/ui/icon-symbol.tsx`، فهذه ملفات تطوير قديمة باقية في مستودع GitHub بعد نسخ الملفات فوق الشجرة السابقة؛ كلاهما غير موجود في مصدر اللانشر الحالي، والاستيراد القديم هو الذي يطلب `@expo/vector-icons`. الـWorkflow الحالي يحذف `app/dev` من نسخة البناء المؤقتة قبل Metro، لذلك ظهور المسار مجدداً يعني أن GitHub يشغّل YAML أقدم أو فرعاً/مستودعاً آخر. استبدل الـworkflow بالنسخة المرفقة؛ ولتفادي أي بقايا أخرى، الأفضل رفع الأرشيف إلى مستودع نظيف بدلاً من فكّه فوق شجرة المشروع السابقة. لا تضف `@expo/vector-icons` لهذا الخطأ.
 
 إذا ظهر `Cannot find module 'react-native-worklets/plugin'` في Babel، استخدم `babel.config.js` من هذه النسخة. كان الإعداد السابق يطلب plugin مباشرةً رغم عدم وجود استعمال مباشر لـWorklets في شاشة اللانشر، وبعد إزالة الاعتماد غير المستخدم أزيل ذلك المرجع بدلاً من إعادة إضافة حزمة لا يحتاجها كود الواجهة. تأكد محلياً أن Metro ينجح؛ فحص التصدير التشخيصي المحلي لا يغيّر بناء APK، وWorkflow ما زال يستخدم `assembleRelease` مع Hermes bytecode. لم يُنتج APK أو يُقَس حجمه بعد.
 
