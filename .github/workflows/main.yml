@@ -70,17 +70,40 @@ jobs:
       - name: Generate the bundled TV interface
         run: pnpm build:tv-html
 
+      - name: Export self-contained Android JavaScript bundle
+        run: pnpm exec expo export --platform android --no-bytecode
+
       - name: Generate native Android project
-        run: pnpm exec expo prebuild --platform android --no-install
+        run: pnpm exec expo prebuild --platform android --clean --no-install
 
-      - name: Build installable debug APK
+      - name: Build installable release APKs
         working-directory: android
-        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
-      - name: Upload APK artifact
+      - name: Report APK sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(android/app/build/outputs/apk/release/*.apk)
+          if ((${#apks[@]} == 0)); then
+            echo "::error::No release APK files were generated"
+            exit 1
+          fi
+          max_bytes=$((40 * 1024 * 1024))
+          for apk in "${apks[@]}"; do
+            bytes=$(stat -c '%s' "$apk")
+            mib=$(awk -v bytes="$bytes" 'BEGIN { printf "%.2f", bytes / 1048576 }')
+            echo "$apk: ${mib} MiB (${bytes} bytes)"
+            if ((bytes > max_bytes)); then
+              echo "::warning file=${apk}::APK exceeds the 40 MiB target (${mib} MiB)"
+            fi
+          done
+
+      - name: Upload release APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: android-tv-launcher-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: android-tv-launcher-release-apks
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
