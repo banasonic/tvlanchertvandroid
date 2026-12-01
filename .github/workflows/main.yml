@@ -70,9 +70,6 @@ jobs:
       - name: Generate the bundled TV interface
         run: pnpm build:tv-html
 
-      - name: Export self-contained Android JavaScript bundle
-        run: pnpm exec expo export --platform android --no-bytecode
-
       - name: Generate native Android project
         run: pnpm exec expo prebuild --platform android --clean --no-install
 
