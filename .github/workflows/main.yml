@@ -72,6 +72,14 @@ jobs:
           pnpm exec expo install --check
           node -e "require.resolve('babel-preset-expo')"
 
+      - name: Remove stale Expo development routes
+        run: |
+          rm -rf app/dev
+          if [ -e app/dev ]; then
+            echo "::error::Could not remove stale Expo development routes"
+            exit 1
+          fi
+
       - name: Generate the bundled TV interface
         run: pnpm build:tv-html
 
