@@ -38,6 +38,8 @@ cd android
 
 إذا ظهر `Cannot find module 'react-native-worklets/plugin'` في Babel، استخدم `babel.config.js` من هذه النسخة. كان الإعداد السابق يطلب plugin مباشرةً رغم عدم وجود استعمال مباشر لـWorklets في شاشة اللانشر، وبعد إزالة الاعتماد غير المستخدم أزيل ذلك المرجع بدلاً من إعادة إضافة حزمة لا يحتاجها كود الواجهة. تأكد محلياً أن Metro ينجح؛ فحص التصدير التشخيصي المحلي لا يغيّر بناء APK، وWorkflow ما زال يستخدم `assembleRelease` مع Hermes bytecode. لم يُنتج APK أو يُقَس حجمه بعد.
 
+إذا ظهر `Cannot find module 'babel-preset-expo'`، فهذه نسخة أقدم من التسليم الحالي: Babel preset مطلوب إعداداً لكنه لم يكن معتمداً مباشرةً. أُضيف `babel-preset-expo` كـdevDependency متوافق مع SDK 57، وحُدّثت حزم Expo إلى النسخ التي يوصي بها `expo install --check`. يفحص CI الآن توافق الحزم وإمكانية حل الـpreset قبل prebuild/Gradle، ويضبط `NODE_ENV=production` لخطوتي prebuild وRelease. نجحت إعادة تثبيت نظيفة من lockfile ثم فحوص Expo وTypeScript وlint و25 اختباراً وprebuild وMetro (1317 وحدة). لا يتوفر Android SDK محلياً، لذا لم يُنتج APK بعد.
+
 ## ما يفعله التطبيق الأصلي
 
 - واجهة 16:9 أفقية قابلة للتنقل بالريموت والأسهم وEnter وBack، ومكتبة تُحمّل التطبيقات المثبتة ذات أنشطة التشغيل من Android. يحاول YouTube وGoogle Play الفتح عبر الحزم الأصلية الخاصة بهما.
