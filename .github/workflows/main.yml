@@ -72,11 +72,14 @@ jobs:
           pnpm exec expo install --check
           node -e "require.resolve('babel-preset-expo')"
 
-      - name: Remove stale Expo development routes
+      - name: Remove stale Expo template routes
         run: |
-          rm -rf app/dev
-          if [ -e app/dev ]; then
-            echo "::error::Could not remove stale Expo development routes"
+          # This launcher intentionally has only the root layout and the TV home route.
+          find app -mindepth 1 -maxdepth 1 ! -name '_layout.tsx' ! -name 'index.tsx' -exec rm -rf -- {} +
+          rm -rf lib/_core
+          unexpected_routes=$(find app -mindepth 1 -maxdepth 1 ! -name '_layout.tsx' ! -name 'index.tsx' -print -quit)
+          if [ -n "${unexpected_routes}" ] || [ -e lib/_core ]; then
+            echo "::error::Could not remove stale Expo template routes/modules"
             exit 1
           fi
 
